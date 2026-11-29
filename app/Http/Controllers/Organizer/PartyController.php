@@ -31,7 +31,7 @@ class PartyController extends Controller
     {
         return view('organizer.parties.form', [
             'organizer' => $organizer,
-            'party' => new Party(['theme' => 'ocean', 'font' => 'modern', 'allow_companions' => true, 'max_companions' => 2, 'allow_comments' => true, 'host_name' => $organizer->name]),
+            'party' => new Party(['theme' => 'ocean', 'font' => 'modern', 'allow_companions' => true, 'max_companions' => 2, 'allow_comments' => true, 'notify_host' => true, 'host_name' => $organizer->name]),
         ]);
     }
 
@@ -70,6 +70,24 @@ class PartyController extends Controller
         $party->delete();
 
         return redirect()->route('organizer.parties.index', $organizer)->with('status', 'Einladung gelöscht.');
+    }
+
+    /** Kopie als Vorlage: Einstellungen, Titelbild und Mitbringliste (ohne Gäste, Antworten und Kommentare). */
+    public function duplicate(Organizer $organizer, Party $party): RedirectResponse
+    {
+        $copy = $party->replicate(['cover_path']);
+        $copy->title = Str::limit($party->title, 150, '').' (Kopie)';
+        if ($party->cover_path && Storage::disk('public')->exists($party->cover_path)) {
+            $new = 'party-covers/'.Str::random(40).'.'.pathinfo($party->cover_path, PATHINFO_EXTENSION);
+            Storage::disk('public')->copy($party->cover_path, $new);
+            $copy->cover_path = $new;
+        }
+        $copy->save();
+        foreach ($party->items()->where('added_by_guest', false)->get() as $item) {
+            $copy->items()->create(['label' => $item->label]);
+        }
+
+        return redirect()->route('organizer.parties.edit', [$organizer, $copy])->with('status', 'Kopie angelegt. Passe Datum und Details an.');
     }
 
     /** Gäste hinzufügen: eine Person pro Zeile («Name; E-Mail», «Name, E-Mail» oder nur eine E-Mail). */
@@ -324,6 +342,7 @@ class PartyController extends Controller
         $data['max_companions'] = (int) ($data['max_companions'] ?? 2);
         $data['allow_items'] = $request->boolean('allow_items');
         $data['allow_comments'] = $request->boolean('allow_comments');
+        $data['notify_host'] = $request->boolean('notify_host');
 
         return $data;
     }

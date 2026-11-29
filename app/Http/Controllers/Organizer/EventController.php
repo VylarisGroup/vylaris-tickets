@@ -88,10 +88,18 @@ class EventController extends Controller
         return back()->with('status', 'Status: '.$event->status->label().'.');
     }
 
+    /** Online-Verkauf kurzfristig anhalten oder fortsetzen (Abendkasse und bestehende Tickets bleiben unberührt). */
+    public function togglePause(Organizer $organizer, Event $event): RedirectResponse
+    {
+        $event->update(['sales_paused' => ! $event->sales_paused]);
+
+        return back()->with('status', $event->sales_paused ? 'Online-Verkauf pausiert. Die Eventseite zeigt jetzt einen Hinweis.' : 'Online-Verkauf wieder geöffnet.');
+    }
+
     public function duplicate(Organizer $organizer, Event $event): RedirectResponse
     {
         $copy = DB::transaction(function () use ($organizer, $event) {
-            $copy = $event->replicate(['slug', 'status', 'is_blocked', 'blocked_reason', 'seating_mode', 'reminder_sent_at']);
+            $copy = $event->replicate(['slug', 'status', 'is_blocked', 'blocked_reason', 'seating_mode', 'reminder_sent_at', 'sales_paused']);
             $copy->fill([
                 'title' => Str::limit($event->title, 150, '').' (Kopie)',
                 'slug' => $this->uniqueSlug($organizer, $event->title.' Kopie'),

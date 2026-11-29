@@ -199,6 +199,7 @@ Route::middleware('auth')->group(function () {
                 Route::put('/events/{event:slug}', [Organizer\EventController::class, 'update'])->name('events.update');
                 Route::patch('/events/{event:slug}/status', [Organizer\EventController::class, 'status'])->name('events.status');
                 Route::delete('/events/{event:slug}', [Organizer\EventController::class, 'destroy'])->name('events.destroy');
+                Route::patch('/events/{event:slug}/pause', [Organizer\EventController::class, 'togglePause'])->name('events.pause');
                 Route::post('/events/{event:slug}/duplizieren', [Organizer\EventController::class, 'duplicate'])->name('events.duplicate');
 
                 Route::get('/events/{event:slug}/teilnehmer', [Organizer\AttendeeController::class, 'index'])->name('attendees.index');
@@ -227,6 +228,7 @@ Route::middleware('auth')->group(function () {
                 Route::get('/einladungen/{party}/bearbeiten', [Organizer\PartyController::class, 'edit'])->whereNumber('party')->name('parties.edit');
                 Route::put('/einladungen/{party}', [Organizer\PartyController::class, 'update'])->whereNumber('party')->name('parties.update');
                 Route::delete('/einladungen/{party}', [Organizer\PartyController::class, 'destroy'])->whereNumber('party')->name('parties.destroy');
+                Route::post('/einladungen/{party}/duplizieren', [Organizer\PartyController::class, 'duplicate'])->name('parties.duplicate');
                 Route::post('/einladungen/{party}/gaeste', [Organizer\PartyController::class, 'addGuests'])->name('parties.guests.store');
                 Route::delete('/einladungen/{party}/gaeste/{guest}', [Organizer\PartyController::class, 'destroyGuest'])->name('parties.guests.destroy');
                 Route::get('/einladungen/{party}/gaeste/export', [Organizer\PartyController::class, 'exportGuests'])->name('parties.guests.export');

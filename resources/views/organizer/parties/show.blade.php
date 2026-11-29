@@ -11,6 +11,7 @@
     <div class="flex flex-wrap gap-2">
         <a href="{{ route('organizer.parties.preview', [$organizer, $party]) }}" target="_blank" class="btn btn-ghost">Vorschau</a>
         <a href="{{ route('organizer.parties.mail-preview', [$organizer, $party]) }}" target="_blank" class="btn btn-ghost">Mail ansehen</a>
+        <form method="POST" action="{{ route('organizer.parties.duplicate', [$organizer, $party]) }}">@csrf<button class="btn btn-ghost"><x-icon name="copy" :size="16" />Duplizieren</button></form>
         <a href="{{ route('organizer.parties.edit', [$organizer, $party]) }}" class="btn btn-ghost"><x-icon name="edit" :size="16" />Bearbeiten</a>
     </div>
 </div>
@@ -22,7 +23,7 @@
     <div class="card !p-4"><div class="text-2xl font-extrabold">{{ $counts['open'] }}</div><div class="text-xs text-slate-500">Noch offen</div></div>
 </div>
 
-<div class="card mb-6 space-y-4">
+<div class="card mb-6 space-y-4" x-data="{ q: '', f: '' }">
     <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="font-semibold">Gäste ({{ $counts['total'] }})</h2>
         <div class="flex flex-wrap gap-2">
@@ -31,10 +32,18 @@
             <a href="{{ route('organizer.parties.guests.export', [$organizer, $party]) }}" class="btn btn-ghost !py-1.5 text-sm"><x-icon name="download" :size="14" />CSV</a>
         </div>
     </div>
+    @if ($party->guests->count() > 5)
+        <div class="flex flex-wrap items-center gap-2">
+            <input type="search" x-model="q" placeholder="Name oder E-Mail suchen" aria-label="Gäste suchen" class="input !w-auto min-w-0 flex-1 !py-2 text-sm sm:max-w-xs">
+            @foreach (['' => 'Alle', 'yes' => 'Zugesagt', 'maybe' => 'Vielleicht', 'no' => 'Abgesagt', 'open' => 'Offen'] as $k => $l)
+                <button type="button" class="chip" :class="f === '{{ $k }}' ? '!border-brand !bg-brand !text-white' : ''" @click="f = '{{ $k }}'">{{ $l }}</button>
+            @endforeach
+        </div>
+    @endif
     @if ($party->guests->isNotEmpty())
         <div class="divide-y divide-slate-100 rounded-xl border border-slate-200">
             @foreach ($party->guests as $g)
-                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm" x-show="(f === '' || f === '{{ $g->response ?? 'open' }}') && @js(mb_strtolower($g->name.' '.$g->email)).includes(q.trim().toLowerCase())">
                     <div class="min-w-0">
                         <div class="truncate font-medium">{{ $g->name }}@if ($g->response === 'yes' && $g->companions) <span class="font-normal text-slate-500">+ {{ $g->companions }}</span>@endif</div>
                         <div class="truncate text-xs text-slate-500">{{ $g->email ?: 'Ohne E-Mail (Link teilen)' }}@if ($g->invited_at) · eingeladen {{ $g->invited_at->format('d.m.') }}@endif</div>

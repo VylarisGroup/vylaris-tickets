@@ -86,6 +86,7 @@
             <p class="mt-1 text-xs text-slate-500">Eine Frage pro Zeile, höchstens 5. Mit «|» und Kommas gibst du Antworten zur Auswahl vor, ohne «|» schreiben die Gäste frei. Die Antworten stehen in der Gästeliste und im CSV.</p>
         </div>
         <x-field name="auto_remind_days" label="Automatisch erinnern (optional)" type="number" min="1" max="14" :value="$party->auto_remind_days" class="sm:w-72" hint="So viele Tage vor der Antwortfrist (sonst vor Beginn) bekommen Gäste ohne Antwort eine Erinnerung." />
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="notify_host" value="1" @checked(old('notify_host', $party->notify_host)) class="rounded border-slate-300"> Mich per E-Mail über neue Antworten informieren</label>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="allow_items" value="1" @checked(old('allow_items', $party->allow_items)) class="rounded border-slate-300"> Mitbringliste (wer bringt was mit?)</label>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="allow_comments" value="1" @checked(old('allow_comments', $party->allow_comments)) class="rounded border-slate-300"> Gäste dürfen Kommentare schreiben</label>
     </div>

@@ -263,6 +263,10 @@ class OrderService
             throw new CheckoutException('Dieses Event ist gesperrt.');
         }
 
+        if ($event->sales_paused) {
+            throw new CheckoutException('Der Ticketverkauf ist vorübergehend pausiert. Bitte versuche es später erneut.');
+        }
+
         if (! $event->isOnSale()) {
             throw new CheckoutException('Der Vorverkauf für dieses Event ist nicht geöffnet.');
         }

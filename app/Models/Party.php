@@ -30,14 +30,14 @@ class Party extends Model
     protected $fillable = [
         'organizer_id', 'title', 'host_name', 'description', 'starts_at', 'ends_at', 'venue_name', 'venue_address', 'cover_path',
         'theme', 'font', 'allow_companions', 'max_companions', 'rsvp_deadline', 'allow_items', 'allow_comments',
-        'invite_message', 'schedule', 'questions', 'auto_remind_days',
+        'invite_message', 'schedule', 'questions', 'auto_remind_days', 'notify_host',
     ];
 
     protected function casts(): array
     {
         return [
             'starts_at' => 'datetime', 'ends_at' => 'datetime', 'rsvp_deadline' => 'datetime',
-            'allow_companions' => 'boolean', 'allow_items' => 'boolean', 'allow_comments' => 'boolean', 'schedule' => 'array', 'questions' => 'array',
+            'allow_companions' => 'boolean', 'allow_items' => 'boolean', 'allow_comments' => 'boolean', 'schedule' => 'array', 'questions' => 'array', 'notify_host' => 'boolean',
         ];
     }
 

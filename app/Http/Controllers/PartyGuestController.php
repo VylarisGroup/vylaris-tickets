@@ -62,6 +62,7 @@ class PartyGuestController extends Controller
             }
         }
 
+        $before = [$guest->response, (int) $guest->companions];
         $guest->update([
             'response' => $data['response'],
             'companions' => $companions,
@@ -70,6 +71,16 @@ class PartyGuestController extends Controller
             'message' => $data['message'] ?? null,
             'responded_at' => now(),
         ]);
+
+        // Gastgeber nur bei neuer oder geänderter Antwort informieren (nicht bei jedem erneuten Speichern).
+        $contact = $party->organizer->contact_email;
+        if ($party->notify_host && $contact && $before !== [$guest->response, (int) $guest->companions]) {
+            try {
+                \Illuminate\Support\Facades\Mail::to($contact)->send(new \App\Mail\PartyHostNotificationMail($party->load('organizer.reseller'), $guest, $before[0]));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
         if ($guest->email) {
             try {

@@ -50,6 +50,12 @@
     <h1 class="mt-1 text-3xl font-bold">{{ $event->title }}</h1>
     @if ($event->type->hasVenue())<p class="text-slate-600">{{ $event->venue_name }}@if ($event->venue_address), {{ $event->venue_address }}@endif</p>@endif
     @if ($event->doors_open_at)<p class="text-sm text-slate-500">Einlass ab {{ $event->doors_open_at->format('H:i') }} Uhr</p>@endif
+    @if ($event->status === \App\Enums\EventStatus::Published && ! $event->is_blocked)
+        <button type="button" class="mt-3 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand" x-data="{ done: false }"
+            @click="const d = { title: @js($event->title), url: @js(route('shop.event', [$organizer, $event])) }; if (navigator.share) { navigator.share(d).catch(() => {}) } else { navigator.clipboard?.writeText(d.url).then(() => { done = true; setTimeout(() => done = false, 1800) }) }">
+            <x-icon name="share" :size="15" /><span x-text="done ? 'Link kopiert' : 'Teilen'">Teilen</span>
+        </button>
+    @endif
 </div>
 
 @if ($event->status === \App\Enums\EventStatus::Draft || $event->is_blocked)
@@ -196,6 +202,8 @@
     <div class="card text-slate-600">
         @if ($event->status === \App\Enums\EventStatus::Cancelled)
             Der Ticketverkauf ist beendet.
+        @elseif ($event->sales_paused)
+            Der Ticketverkauf ist vorübergehend pausiert. Bitte schau später noch einmal vorbei.
         @elseif ($event->sales_start_at && $event->sales_start_at->isFuture())
             Der Vorverkauf startet am {{ $event->sales_start_at->translatedFormat('d.m.Y \u\m H:i') }} Uhr.
         @else

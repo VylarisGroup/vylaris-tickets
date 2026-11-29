@@ -14,7 +14,7 @@ class Event extends Model
     protected $fillable = [
         'organizer_id', 'title', 'slug', 'description', 'type', 'category', 'cover_path', 'city', 'status', 'venue_name', 'venue_address',
         'online_url', 'online_instructions', 'starts_at', 'ends_at', 'doors_open_at', 'sales_start_at',
-        'sales_end_at', 'currency', 'door_sales_enabled', 'seating_mode', 'is_blocked', 'blocked_reason', 'is_private', 'access_key', 'reminder_sent_at', 'personalize_tickets', 'attendee_fields',
+        'sales_end_at', 'currency', 'door_sales_enabled', 'seating_mode', 'is_blocked', 'blocked_reason', 'is_private', 'access_key', 'reminder_sent_at', 'personalize_tickets', 'attendee_fields', 'sales_paused',
     ];
 
     // Zugangslink und Hinweise gehen nur an Ticketinhaber, nie in öffentliche Ausgaben.
@@ -28,6 +28,7 @@ class Event extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'doors_open_at' => 'datetime',
+            'sales_paused' => 'boolean',
             'sales_start_at' => 'datetime',
             'sales_end_at' => 'datetime',
             'door_sales_enabled' => 'boolean',
@@ -133,6 +134,7 @@ class Event extends Model
 
         return $this->status === EventStatus::Published
             && ! $this->is_blocked
+            && ! $this->sales_paused
             && (! $this->sales_start_at || $this->sales_start_at->lte($at))
             && (! $this->sales_end_at || $this->sales_end_at->gte($at))
             && $this->starts_at->gte($at->copy()->subDay());
